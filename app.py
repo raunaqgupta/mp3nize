@@ -1,4 +1,4 @@
-"""Mp3nize - Python 3 / Tkinter port of example01.py + example02.py
+"""Mp3nize - Python 3 / Tkinter port of original/mainwindow.py + original/filelist.py
 
 Usage: python app.py [file.mp3 | directory]
 """
@@ -11,14 +11,13 @@ from PIL import ImageTk
 
 from functions import ID3Stream
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_DIR = os.path.dirname(HERE)  # the project folder
+DEFAULT_DIR = os.path.expanduser('~')
 HEADINGS = ['title', 'artist', 'album', 'duration']
 
 
 class TrackList(tk.Toplevel):
 
-    """The file list window (example02)"""
+    """The file list window (original/filelist.py)"""
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -74,7 +73,7 @@ class TrackList(tk.Toplevel):
 
 class Mp3nize(tk.Tk):
 
-    """The main tag editor window (example01)"""
+    """The main tag editor window (original/mainwindow.py)"""
 
     FIELDS = [('Title', 'getTitle'), ('Artist', 'getArtist'), ('Album', 'getAlbum'),
               ('Genre', 'getGenre'), ('Track Number', 'getTrackNumber'),

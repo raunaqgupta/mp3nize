@@ -3,9 +3,9 @@ from mutagen.mp3 import MP3
 import Image
 import StringIO
 from functions import ID3Stream
-import example02
+import filelist
 
-class example01(model.Background):
+class MainWindow(model.Background):
 
     def on_initialize(self,event):
         """
@@ -14,7 +14,7 @@ class example01(model.Background):
         Sets position and child position and visibility
         """
         print "Program Started"
-        self.listWindow = model.childWindow(self,example02.example02)
+        self.listWindow = model.childWindow(self,filelist.FileList)
         
         self.position = (100,100)
         self.listWindow.position = (500,100)
@@ -49,7 +49,7 @@ class example01(model.Background):
         self.listWindow.filllistsingle(self.func)
 
 if __name__ == '__main__':
-    app = model.Application(example01)
+    app = model.Application(MainWindow)
     app.MainLoop()
 
             

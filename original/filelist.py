@@ -3,7 +3,7 @@ from mutagen.mp3 import MP3
 import os
 from functions import ID3Stream
 
-class example02(model.Background):
+class FileList(model.Background):
     
     def on_initialize(self,event):
         print 'list program started'
@@ -54,5 +54,5 @@ class example02(model.Background):
             self.parent.fillvalues(self.func)
 
 if __name__ == '__main__':
-    app = model.Application(example02)
+    app = model.Application(FileList)
     app.MainLoop()

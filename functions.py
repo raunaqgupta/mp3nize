@@ -1,114 +1,90 @@
-from mutagen.mp3 import MP3
+import sys
+import io
+
 import mutagen.id3
-import Image
-import StringIO
-    
+from mutagen.mp3 import MP3
+from PIL import Image
+
+
 class ID3Stream:
-    
-    def __init__(self,pathname):
-        
-        """
-        initialize an mp3 object from the provided pathname
-        debug: prints version
-        """
-        
+
+    """Reads and writes ID3 tags of an mp3 file (Python 3 port of original/functions.py)"""
+
+    def __init__(self, pathname):
         self.pathname = pathname
         self.streaminfo = MP3(self.pathname)
-        print self.streaminfo.info.version
-    
+        if self.streaminfo.tags is None:
+            self.streaminfo.add_tags()
+
     def getPathname(self):
-        
-        """
-        returns file's path
-        """
-        
-        return self.pathname        
-        
+        return self.pathname
+
+    def _get(self, frame):
+        return str(self.streaminfo.get(frame))
+
+    def _set(self, frame_class, value):
+        self.streaminfo.tags.add(frame_class(encoding=3, text=value))
+        self.streaminfo.save()
+
     def getTitle(self):
-        
-        """
-        return the title of the mp3
-        """
-        
-        return str(self.streaminfo.get('TIT2'))
-    
-    def setTitle(self,newtitle):
-        
-        """
-        set a new title for the mp3 object
-        """
-        
-        self.streaminfo.tags.add(mutagen.id3.TIT2(encoding=3,text=newtitle))
-        self.streaminfo.tags.save()
-    
+        return self._get('TIT2')
+
+    def setTitle(self, newtitle):
+        self._set(mutagen.id3.TIT2, newtitle)
+
     def getArtist(self):
-        return str(self.streaminfo.get('TPE1'))
-        
-    def setArtist(self,newartist):
-        self.streaminfo.tags.add(mutagen.id3.TPE1(encoding=3,text=newartist))
-        self.streaminfo.tags.save()
-        
+        return self._get('TPE1')
+
+    def setArtist(self, newartist):
+        self._set(mutagen.id3.TPE1, newartist)
+
     def getAlbum(self):
-        return str(self.streaminfo.get('TALB'))
-        
-    def setAlbum(self,newalbum):
-        self.streaminfo.tags.add(mutagen.id3.TALB(encoding=3,text=newalbum))
-        self.streaminfo.tags.save()
-        
+        return self._get('TALB')
+
+    def setAlbum(self, newalbum):
+        self._set(mutagen.id3.TALB, newalbum)
+
     def getGenre(self):
-        return str(self.streaminfo.get('TCON'))
-        
-    def setGenre(self,newgenre):
-        self.streaminfo.tags.add(mutagen.id3.TCON(encoding=3,text=newgenre))
-        self.streaminfo.tags.save()
-    
+        return self._get('TCON')
+
+    def setGenre(self, newgenre):
+        self._set(mutagen.id3.TCON, newgenre)
+
     def getTrackNumber(self):
-        return str(self.streaminfo.get('TRCK'))
-    
-    def setTrackNumber(self,newtracknumber):
-        self.streaminfo.tags.add(mutagen.id3.TRCK(encoding=3,text=newtracknumber))
-        self.streaminfo.tags.save()
-    
-    def getCover(self):
+        return self._get('TRCK')
+
+    def setTrackNumber(self, newtracknumber):
+        self._set(mutagen.id3.TRCK, newtracknumber)
+
+    def getCover(self, size=(150, 150)):
+        """returns a PIL thumbnail of the embedded cover, or None"""
         image = self.streaminfo.get('APIC:')
-        if image != None:
-            im = Image.open(StringIO.StringIO(image.data))
-            im.thumbnail((150,150),Image.ANTIALIAS)
-            im.save('cover_thumb.jpg','JPEG')
-            return 'cover_thumb.jpg'
-        else:
-            return 'default.jpg'
-    
+        if image is None:
+            return None
+        im = Image.open(io.BytesIO(image.data))
+        im.thumbnail(size)
+        return im
+
     def getDuration(self):
-        varDuration = int(self.streaminfo.info.length)
-        varList = []
-        varList.append(varDuration/60)
-        varList.append(varDuration - 60*varList[0])
-        strDuration = '%s:%s' %(varList[0],varList[1])
-        return strDuration
-    
-    def getList(self,attributes):
-        tracklist = []
-        
-        for attr in attributes:
-            if attr == 'album':
-                tracklist.append(self.getAlbum())
-            elif attr == 'artist':
-                tracklist.append(self.getArtist())
-            elif attr == 'duration':
-                tracklist.append(self.getDuration())
-            elif attr == 'genre':
-                tracklist.append(self.getGenre())
-            elif attr == 'pathname':
-                tracklist.append(self.getPathname())
-            elif attr == 'title':
-                tracklist.append(self.getTitle())
-                
-        return tracklist
+        total = int(self.streaminfo.info.length)
+        return '%d:%02d' % (total // 60, total % 60)
+
+    def getList(self, attributes):
+        getters = {
+            'album': self.getAlbum,
+            'artist': self.getArtist,
+            'duration': self.getDuration,
+            'genre': self.getGenre,
+            'pathname': self.getPathname,
+            'title': self.getTitle,
+        }
+        return [getters[attr]() for attr in attributes if attr in getters]
+
 
 def main():
-    newmp3 = ID3Stream("ex.mp3")
-    print newmp3.getTitle()
-    return 0;
+    newmp3 = ID3Stream(sys.argv[1] if len(sys.argv) > 1 else 'ex.mp3')
+    print(newmp3.getTitle())
 
-if __name__ == '__main__': main()
+
+if __name__ == '__main__':
+    main()
