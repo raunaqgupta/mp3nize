@@ -1,0 +1,7 @@
+def test(items):
+    newitem = []
+    newitem.append(items[1])
+    for i in items:
+        for j in newitem:
+            if i != j:
+                newitem.append(i)

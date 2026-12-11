@@ -1,0 +1,11 @@
+# Sample media and generated output (not redistributable / personal)
+*.mp3
+test.txt
+test.jpeg
+cover_thumb.jpg
+
+# Python
+*.pyc
+__pycache__/
+.venv/
+.DS_Store
